@@ -11,8 +11,8 @@ import {
 } from "@mui/material";
 import { Visibility, VisibilityOff } from "@mui/icons-material";
 import { keyframes } from "@mui/system";
-import { Link, useNavigate } from "react-router";
-import axios from "axios";
+import { Link, useNavigate, useSearchParams } from "react-router";
+import axiosInstance from "../axios/axios";
 
 const AnimationCarousel = lazy(() => import("../components/auth/AnimationCarousel"));
 
@@ -25,15 +25,24 @@ const jelly = keyframes`
 `;
 
 export default function ForgotPassword() {
+  // Reached only from the email link (?token=...). Without a token there is nothing to reset,
+  // so go back to login, where "Forgot Password?" sends the link to the typed email.
+  const [searchParams] = useSearchParams();
+  const token = searchParams.get("token");
   const [formData, setFormData] = useState({
     email: "",
     newPassword: "",
+    confirmPassword: "",
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [alert, setAlert] = useState({ show: false, message: "", severity: "info" });
 
   const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!token) navigate("/login", { replace: true });
+  }, [token, navigate]);
 
   useEffect(() => {
     if (alert.show) {
@@ -55,27 +64,25 @@ export default function ForgotPassword() {
 
   const handleUpdatePassword = async (e) => {
     e.preventDefault();
+
+    if (formData.newPassword !== formData.confirmPassword) {
+      setAlert({ show: true, message: "Passwords do not match.", severity: "error" });
+      return;
+    }
+
     setLoading(true);
-    
     try {
-      const response = await axios.put(`${import.meta.env.VITE_API_URL}/users/update-password?email=${formData.email}&newPassword=${formData.newPassword}`);
-      
-      if (response.status === 200) {
-        setAlert({
-          show: true,
-          message: "Password updated successfully! Redirecting to login...",
-          severity: "success"
-        });
-        setTimeout(() => {
-          navigate("/login");
-        }, 2000);
-      }
-    } catch (error) {
-      console.log("Password update error:", error);
-      const errorMessage = error.response?.data || "Failed to update password. Please try again.";
+      await axiosInstance.post("/password/reset", { token, newPassword: formData.newPassword });
       setAlert({
         show: true,
-        message: String(errorMessage),
+        message: "Password updated successfully! Redirecting to login...",
+        severity: "success"
+      });
+      setTimeout(() => navigate("/login"), 2000);
+    } catch (error) {
+      setAlert({
+        show: true,
+        message: error.response?.data?.message || "Something went wrong. Please try again.",
         severity: "error"
       });
     } finally {
@@ -304,24 +311,8 @@ export default function ForgotPassword() {
               justifyContent: "center", 
             }}
           >
-            <Box sx={{ width: "100%", position: "relative", flexShrink: 0 }}>
-              <TextField
-                label="Email"
-                name="email"
-                type="email"
-                variant="outlined"
-                fullWidth
-                required
-                value={formData.email}
-                onChange={handleChange}
-                sx={{
-                  "& .MuiOutlinedInput-root": {
-                    borderRadius: "8px",
-                  },
-                }}
-              />
-            </Box>
-
+            {(
+              <>
             <Box sx={{ width: "100%", position: "relative", flexShrink: 0 }}>
               <TextField
                 label="New Password"
@@ -354,6 +345,41 @@ export default function ForgotPassword() {
                 }}
               />
             </Box>
+
+            <Box sx={{ width: "100%", position: "relative", flexShrink: 0 }}>
+              <TextField
+                label="Confirm Password"
+                name="confirmPassword"
+                type={showPassword ? "text" : "password"}
+                value={formData.confirmPassword}
+                onChange={handleChange}
+                fullWidth
+                required
+                sx={{
+                  flexShrink: 0,
+                  "& .MuiOutlinedInput-root": {
+                    borderRadius: "8px",
+                  },
+                }}
+                slotProps={{
+                  input: {
+                    endAdornment: (
+                      <InputAdornment position="end">
+                        <IconButton
+                          onClick={handleClickShowPassword}
+                          edge="end"
+                          size="small"
+                        >
+                          {showPassword ? <VisibilityOff /> : <Visibility />}
+                        </IconButton>
+                      </InputAdornment>
+                    ),
+                  },
+                }}
+              />
+            </Box>
+              </>
+            )}
 
             <Button
               fullWidth

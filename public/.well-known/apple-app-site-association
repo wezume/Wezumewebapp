@@ -1,0 +1,10 @@
+{
+  "applinks": {
+    "details": [
+      {
+        "appIDs": ["S344K5H7WA.com.kumaran.wezume"],
+        "components": [{ "/": "/reset-password", "?": { "token": "*" } }]
+      }
+    ]
+  }
+}

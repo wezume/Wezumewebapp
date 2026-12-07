@@ -126,6 +126,25 @@ export default function Login() {
     setShowPassword(!showPassword);
   };
 
+  // Send the reset link straight to the email already typed on this page.
+  const handleForgotPassword = async () => {
+    const email = (formData.email || "").trim();
+    if (!email) {
+      setAlert({ show: true, message: "Enter your registered email above, then tap Forgot Password.", severity: "error" });
+      return;
+    }
+    try {
+      await axiosInstance.post("/password/forgot", { email });
+      setAlert({ show: true, message: "Check your mail for the password reset link.", severity: "success" });
+    } catch (err) {
+      setAlert({
+        show: true,
+        message: err.response?.data?.message || "Could not send the reset link. Please try again.",
+        severity: "error"
+      });
+    }
+  };
+
   const handleResendVerification = async () => {
     const email = (verifyPanel.email || formData.email || "").trim();
     if (!email) {
@@ -533,7 +552,7 @@ export default function Login() {
               <Box sx={{ display: "flex", justifyContent: "flex-end", mt: 1 }}>
                 <Button 
                   variant="text"
-                  onClick={() => navigate("/forgot-password")}
+                  onClick={handleForgotPassword}
                   sx={{ 
                     color: "#1CA7EC", 
                     textDecoration: "none",

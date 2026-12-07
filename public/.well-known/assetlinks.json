@@ -1,0 +1,13 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.vprofile",
+      "sha256_cert_fingerprints": [
+        "F1:68:6C:90:7F:DC:EB:16:93:57:47:AF:E8:71:FC:ED:B5:43:49:BC:A2:94:B6:09:4E:8E:EE:EE:0A:C5:46:C0",
+        "D5:F7:CF:A0:EB:32:52:3F:24:BD:5D:DC:81:A0:66:E3:86:7D:09:11:5B:B4:EC:EC:02:2A:A5:19:50:98:D2:F5"
+      ]
+    }
+  }
+]
